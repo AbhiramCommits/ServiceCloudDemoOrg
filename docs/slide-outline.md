@@ -64,7 +64,7 @@ by hand; copy them from `results/metrics.json`.
 ## Slide 8 — "Leadership sees the backlog live" (P4)
 
 - **Single message:** the weekly hand-built spreadsheet becomes a real-time SOQL view.
-- **Visual:** the dashboard mock with backlog by priority, first-response cohorts, SLA breaches by
+- **Visual:** a chart of the query results with backlog by priority, first-response cohorts, SLA breaches by
   agent, and deflection by topic; annotate "5 named queries in `docs/soql-reports.md`".
 - **Speaker note:** Marcus stops spending six hours a week rebuilding a stale roll-up. Backlog age is
   visible to the hour, per priority band.

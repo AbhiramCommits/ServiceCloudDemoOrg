@@ -3,7 +3,7 @@
     <apiVersion>61.0</apiVersion>
     <processType>AutoLaunchedFlow</processType>
     <label>Case Escalation Alert</label>
-    <description>Record-triggered flow with a scheduled path that fires one hour after a Support_Request__c is created. If the request is already past SLA_Due__c with no First_Response_At__c and is not Resolved, it flags the record (Escalated__c = true) so it surfaces on the Support Console and in the backlog-age metric. Addresses P2 (SLA breaches go unnoticed) and P4 (no visibility into breach risk).</description>
+    <description>Record-triggered flow with a scheduled path that fires one minute after SLA_Due__c. If the request still has no First_Response_At__c and is not Resolved, it flags the record (Escalated__c = true) so it surfaces on the Support Console and in the backlog-age metric. Addresses P2 (SLA breaches go unnoticed) and P4 (no visibility into breach risk).</description>
     <interviewLabel>Case Escalation Alert-{!$Flow.CurrentDateTime}</interviewLabel>
     <start>
         <locationX>50</locationX>
@@ -16,8 +16,8 @@
             <name>Escalation_Check</name>
             <label>Escalation Check</label>
             <offsetNumber>1</offsetNumber>
-            <offsetUnit>Hours</offsetUnit>
-            <recordField>CreatedDate</recordField>
+            <offsetUnit>Minutes</offsetUnit>
+            <recordField>SLA_Due__c</recordField>
             <timeSource>RecordField</timeSource>
             <connector>
                 <targetReference>Is_Breached</targetReference>

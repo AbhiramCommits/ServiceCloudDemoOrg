@@ -111,3 +111,21 @@ def test_apex_and_python_sla_matrix_agree():
     flow = (FORCE_APP / "main/default/flows/Support_Request_Triage.flow-meta.xml").read_text(encoding="utf-8")
     for minutes in apex_minutes:
         assert str(minutes) in flow, f"SLA minutes {minutes} missing from the triage flow"
+
+
+def test_permission_set_covers_every_optional_field():
+    """A deployed field stays invisible to everybody until a permission set or profile grants it."""
+    permission_set = (FORCE_APP / "main/default/permissionsets/Support_Agent.permissionset-meta.xml").read_text(encoding="utf-8")
+    granted = set(re.findall(r"<field>(.+?)</field>", permission_set))
+    missing = []
+    for path in sorted(FORCE_APP.rglob("*.field-meta.xml")):
+        name = f"{path.parents[1].name}.{path.name.removesuffix('.field-meta.xml')}"
+        if "<required>true</required>" not in path.read_text(encoding="utf-8") and name not in granted:
+            missing.append(name)
+    assert not missing
+
+
+def test_every_field_is_on_a_page_layout():
+    layouts = "".join(p.read_text(encoding="utf-8") for p in FORCE_APP.rglob("*.layout-meta.xml"))
+    fields = {p.name.removesuffix(".field-meta.xml") for p in FORCE_APP.rglob("*.field-meta.xml")}
+    assert not fields - set(re.findall(r"<field>(.+?)</field>", layouts))

@@ -1,0 +1,96 @@
+{
+ "responses": [
+  {
+   "message": "Order ORD-ALICE was placed on 6/1/2025 and is being prepared for delivery.",
+   "deflected": true,
+   "label": "CheckOrderStatus:alice"
+  },
+  {
+   "message": "Order ORD-BOB was placed on 1/15/2025 and is being prepared for delivery.",
+   "deflected": true,
+   "label": "CheckOrderStatus:bob"
+  },
+  {
+   "message": "Order ORD-CAROL was placed on 1/15/2024 and is being prepared for delivery.",
+   "deflected": true,
+   "label": "CheckOrderStatus:carol"
+  },
+  {
+   "message": "Order ORD-DAVE was placed on 12/1/2025 and is being prepared for delivery.",
+   "deflected": true,
+   "label": "CheckOrderStatus:dave"
+  },
+  {
+   "message": "I could not find an order on your account, so I have asked a specialist to help you directly.",
+   "deflected": false,
+   "label": "CheckOrderStatus:erin"
+  },
+  {
+   "message": "Order ORD-ALICE: Good news - this purchase is still under warranty through 6/1/2026. We can start a warranty claim for you.",
+   "deflected": true,
+   "label": "CheckWarranty:alice"
+  },
+  {
+   "message": "Order ORD-BOB: Good news - this purchase is still under warranty through 1/15/2026. We can start a warranty claim for you.",
+   "deflected": true,
+   "label": "CheckWarranty:bob"
+  },
+  {
+   "message": "Order ORD-CAROL: Your warranty window has ended. We can still help - here is our out-of-warranty repair option.",
+   "deflected": true,
+   "label": "CheckWarranty:carol"
+  },
+  {
+   "message": "Order ORD-DAVE: Good news - this purchase is still under warranty through 6/1/2026. We can start a warranty claim for you.",
+   "deflected": true,
+   "label": "CheckWarranty:dave"
+  },
+  {
+   "message": "I could not find an order on your account, so I have asked a specialist to help you directly.",
+   "deflected": false,
+   "label": "CheckWarranty:erin"
+  },
+  {
+   "message": "You can return any item within 30 days of delivery. I have opened a return and emailed you a prepaid label - your refund posts 3-5 days after drop-off.",
+   "deflected": true,
+   "label": "StartReturn:bob"
+  },
+  {
+   "message": "Our gear runs true to size. Between sizes, size up for footwear and down for insulated jackets. Full size charts for every product are on the product page under 'Sizing'.",
+   "deflected": true,
+   "label": "GetSizingGuide:dave"
+  },
+  {
+   "message": "Standard shipping is free over $75 and takes 3-5 business days; express is 1-2 business days. We ship across the US and to Canada. Tracking arrives by email when your order ships.",
+   "deflected": true,
+   "label": "GetShippingPolicy:carol"
+  },
+  {
+   "message": "Our Bozeman flagship is open Monday-Saturday 9am-7pm and Sunday 10am-6pm. Store hours for every location are on the Store locator page.",
+   "deflected": true,
+   "label": "GetStoreHours:bob"
+  }
+ ],
+ "warrantyChecks": {
+  "bob_boundary": true,
+  "bob_day_after": false,
+  "carol_expired": false,
+  "leap_day_last": true,
+  "leap_day_after": false,
+  "short_month_last": true,
+  "short_month_after": false,
+  "from_february_last": true,
+  "from_february_after": false
+ },
+ "warrantyFlow": {
+  "bob_boundary": true,
+  "bob_day_after": false,
+  "carol_expired": false,
+  "leap_day_last": true,
+  "leap_day_after": false,
+  "short_month_last": true,
+  "short_month_after": false,
+  "from_february_last": true,
+  "from_february_after": false
+ }
+}

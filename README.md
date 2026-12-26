@@ -43,18 +43,30 @@ Dataset: 3,000 orders, 4,000 requests, 12 agents, 21 working days, seed 42. Assi
 | Escalation recall | 95.00% |
 | Deflection rate (eval set) | 85.00% |
 
-### Deployed and tested in a real org (`results/apex/`, `results/org_vs_sim.md`)
+### Deployed and tested in a real org (`results/org_vs_sim.md`, `results/apex/`)
 
 | Check | Result |
 | --- | ---: |
-| Apex tests in the org | 17/17 passing |
-| Coverage per class | 86–100% |
-| Priority cases matching the harness | 7/7 |
-| Warranty checks matching the harness | 6/6 |
+| Requests triaged like the simulator (score, band, deadline, status, order) | 207/207 |
+| The same seven cases with only the Flow switched on, then only the trigger | 7/7 and 7/7 |
+| Warranty dates where Apex, the Flow and the simulator agree | 9/9 |
+| Answers from the six assistant actions | 14 of 14 as expected |
+| Late, unanswered requests flagged by the escalation Flow | 6 of 6, 3 to 6 minutes after the deadline |
+| Apex tests | 17/17, 86–100% coverage per class |
 
-The org run executes the deployed `PriorityRouter` and `WarrantyService`; scores, bands, SLA minutes
-and warranty verdicts match `sim/`. Seeded records, the intake trigger, the Flows and the deflection
-actions were not run.
+![A late request in the Support Console](results/screenshots/org-request-page.jpg)
+
+Its deadline was brought forward for the test. The Flow then raised it from Medium to Critical.
+
+Running it in the org showed five problems that the simulator and the Apex tests had missed. All are fixed:
+
+| Problem | Fix |
+| --- | --- |
+| 17 of the 24 custom fields were invisible | The permission set was never assigned, and it missed the request number |
+| The escalation check ran once, an hour after creation, so it could not catch deadlines of 3, 8 or 24 hours | It now runs a minute after each request's own deadline |
+| The warranty Flow gave an order from 28 February with one month of cover until 31 March | It ends on 28 March, as in Apex |
+| The record page did not show priority, deadline or order | Page layouts and list views added |
+| None of the five report queries was valid SOQL | Rewritten, and run in the org |
 
 ---
 
@@ -62,18 +74,16 @@ actions were not run.
 
 **Validated**
 
-- Metadata deploys to a Developer Edition with no component errors.
-- The Apex suite passes in the org; every class is above 75% coverage.
-- Priority scoring and warranty eligibility match the Python harness on identical inputs.
-- The Python pipeline, evaluation and pytest suite run from a clean checkout.
+- The metadata deploys to a new Developer Edition with no errors.
+- Intake, triage, warranty checks, assistant actions, escalation and reports ran on 207 requests and 422 orders in the org.
+- The Python pipeline and its tests run from a clean checkout.
 
 **Not validated**
 
-- No seeded records, trigger execution, Flow execution or org-side metrics. The org's release does not
-  publish API-created custom fields (`results/org_blocker.md`).
-- No Agentforce, Einstein or Prompt Builder: the org exposes no `GenAiFunction`/`GenAiPlugin`/
-  `GenAiPlanner`/`PromptTemplate` entities. The assistant is `sim/assistant.py`, not an org agent.
-- No production traffic. Every delta is synthetic.
+- The before/after numbers. They are simulated, on synthetic data.
+- An assistant inside Salesforce. The org has no Agentforce or Prompt Builder. The six actions were called from Apex, and the part that
+  understands a question is `sim/assistant.py`.
+- Load. The org holds 207 requests, not a month of 4,000.
 
 ---
 
@@ -88,15 +98,21 @@ python -m sim.eval_assistant --out results/
 pytest -q
 ```
 
-Salesforce side:
+In a Salesforce org (a free Developer Edition is enough):
 
 ```bash
-sf project deploy start -o <org>
-sf apex run test -o <org> --test-level RunLocalTests --code-coverage
+sf org login web --alias demo
+sf project deploy start -o demo
+sf org assign permset -o demo -n Support_Agent      # without this the custom fields stay hidden
+sf apex run test -o demo --test-level RunLocalTests --code-coverage
+
+python org_demo.py seed --org demo                  # orders, articles and 207 requests
+python org_demo.py export --org demo
+python compare_org_sim.py                           # writes results/org_vs_sim.md
+python org_demo.py reports --org demo
 ```
 
-`make all` runs the full local pipeline. The org deploy needs an authenticated org; it is not needed
-to reproduce any simulated number.
+Then open the **Support Console** app. `python org_demo.py clean --org demo` deletes the demo records.
 
 ---
 
@@ -106,8 +122,12 @@ to reproduce any simulated number.
 - The "Salesforce" side of the before/after is a model (`sim/config.py`), not observed service levels.
 - The assistant is a keyword/token-overlap router, not an LLM. Its accuracy is measured on an
   in-vocabulary set and would drop on messier traffic.
-- The org cannot be seeded on this Salesforce release; the Flows and invocable wrappers are deployed
-  but have not run against data.
+- Nothing in the org sets `Deflected__c`, so the deflection rate exists only in the simulator.
+- Two answers promise more than they do: "Start Return" says a label was emailed, but only returns text and ignores the 30-day limit, and
+  "Check Order Status" gives every order the same status.
+- The Flow and the trigger do the same triage. Either one is enough, and both must be changed together.
+- `PriorityRouter.assignOwner` is tested but nothing calls it, so all requests belong to whoever loaded them.
+- The Dashboards tab is empty. The reports are queries in [`docs/soql-reports.md`](docs/soql-reports.md).
 - No Data Cloud, email-to-case or order-feed ingestion; no history migration.
 - Value is modelled from simulated hours, not audited.
 
@@ -115,9 +135,15 @@ to reproduce any simulated number.
 
 ## What I learned
 
-- "Deploy succeeded" doesn't mean the org changed. Custom fields deployed through the API never showed
-  up in SOQL on this release, while the same field created in Setup worked immediately. I check the
-  org now, not the CLI status.
+- "Deploy succeeded" doesn't mean anyone can see the result. My custom fields were missing from every query, and I blamed a Salesforce
+  bug and wrote that down as fact. The fields were there all along: nobody has access to a new field until a permission set or profile
+  grants it. My own permission set did that, and I had never assigned it.
+- An explanation that fits is not proof. A field made in Setup worked at once, which seemed to confirm the bug. Setup simply grants
+  access while it creates the field.
+- Tests can hide a problem like this. Apex tests run without field permissions, so all 17 passed while the fields were invisible.
+- Two parts doing the same job can hide each other's faults. I only knew that both the Flow and the trigger worked after switching each
+  one off.
+- Month ends need their own tests. `ADDMONTHS` in a Flow and `addMonths` in Apex disagree about 28 February.
 - Salesforce validates more than the XML. An Email field rejects a length, Flow elements need canvas
   coordinates, and required fields can't be marked read-only in a permission set.
 - Flow metadata is picky about structure. A scheduled path outside `<start>`, a picklist compared
@@ -129,5 +155,4 @@ to reproduce any simulated number.
 - Write tests against behaviour, not expectations. Two of mine failed because I assumed the trigger
   recalculates the priority score on update, and because I forgot `CreatedDate` is UTC while
   `Date.today()` is local.
-- The harness was the only thing I could run end to end. Matching it against the org's Apex on the same
-  inputs was the check that told me the rules were right.
+- Comparing two versions of the same rules finds bugs in both. The simulator is what showed me that the warranty Flow was wrong.

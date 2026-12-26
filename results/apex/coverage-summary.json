@@ -1,57 +1,89 @@
 {
-  "outcome": "Passed",
-  "testsRan": 17,
-  "passing": 17,
-  "failing": 0,
-  "orgId": "00Dak00001LqSOWEA3",
-  "coverage": [
-    {
-      "name": "WarrantyService",
-      "coveredPercent": 95
-    },
-    {
-      "name": "SupportMetricsService",
-      "coveredPercent": 100
-    },
-    {
-      "name": "GetShippingPolicyAction",
-      "coveredPercent": 100
-    },
-    {
-      "name": "GetStoreHoursAction",
-      "coveredPercent": 100
-    },
-    {
-      "name": "GetSizingGuideAction",
-      "coveredPercent": 100
-    },
-    {
-      "name": "SupportRequestTriggerHandler",
-      "coveredPercent": 93
-    },
-    {
-      "name": "StartReturnAction",
-      "coveredPercent": 100
-    },
-    {
-      "name": "DeflectionAgentActions",
-      "coveredPercent": 98
-    },
-    {
-      "name": "CheckWarrantyAction",
-      "coveredPercent": 100
-    },
-    {
-      "name": "CheckOrderStatusAction",
-      "coveredPercent": 100
-    },
-    {
-      "name": "PriorityRouter",
-      "coveredPercent": 86
-    },
-    {
-      "name": "SupportRequestTrigger",
-      "coveredPercent": 100
-    }
-  ]
+ "outcome": "Passed",
+ "passing": 17,
+ "failing": 0,
+ "tests": [
+  {
+   "name": "SupportMetricsServiceTest.emptyWindowReturnsZeros",
+   "outcome": "Pass"
+  },
+  {
+   "name": "SupportMetricsServiceTest.metricsAreComputedFromRequests",
+   "outcome": "Pass"
+  },
+  {
+   "name": "DeflectionAgentActionsTest.orderStatusIsGroundedInOrderHistory",
+   "outcome": "Pass"
+  },
+  {
+   "name": "DeflectionAgentActionsTest.policyActionsReturnGroundedContent",
+   "outcome": "Pass"
+  },
+  {
+   "name": "DeflectionAgentActionsTest.warrantyVerdictComesFromWarrantyService",
+   "outcome": "Pass"
+  },
+  {
+   "name": "WarrantyServiceTest.bulkEntitlementHandlesMissingAndPresentOrders",
+   "outcome": "Pass"
+  },
+  {
+   "name": "WarrantyServiceTest.exactBoundaryDateIsCovered",
+   "outcome": "Pass"
+  },
+  {
+   "name": "WarrantyServiceTest.insideWarrantyWindowIsCovered",
+   "outcome": "Pass"
+  },
+  {
+   "name": "WarrantyServiceTest.outsideWarrantyWindowIsNotCovered",
+   "outcome": "Pass"
+  },
+  {
+   "name": "WarrantyServiceTest.zeroMonthAndNullInputsAreNotCovered",
+   "outcome": "Pass"
+  },
+  {
+   "name": "SupportRequestTriggerHandlerTest.insertTriagesAndRelatesOrder",
+   "outcome": "Pass"
+  },
+  {
+   "name": "SupportRequestTriggerHandlerTest.updateStampsFirstResponseAndRecomputesSla",
+   "outcome": "Pass"
+  },
+  {
+   "name": "DeflectionAgentActionWrappersTest.allWrappersReturnOneResponsePerRequest",
+   "outcome": "Pass"
+  },
+  {
+   "name": "PriorityRouterTest.highValueUrgentBeatsLowValueTrivial",
+   "outcome": "Pass"
+  },
+  {
+   "name": "PriorityRouterTest.ownerAssignmentIsBalancedWithinTolerance",
+   "outcome": "Pass"
+  },
+  {
+   "name": "PriorityRouterTest.scoreIsMonotonicInLifetimeValue",
+   "outcome": "Pass"
+  },
+  {
+   "name": "PriorityRouterTest.slaMatrixIsBoundedAndOrdered",
+   "outcome": "Pass"
+  }
+ ],
+ "coverage": {
+  "SupportMetricsService": 100,
+  "GetShippingPolicyAction": 100,
+  "WarrantyService": 95,
+  "DeflectionAgentActions": 98,
+  "CheckWarrantyAction": 100,
+  "GetStoreHoursAction": 100,
+  "CheckOrderStatusAction": 100,
+  "GetSizingGuideAction": 100,
+  "SupportRequestTriggerHandler": 93,
+  "StartReturnAction": 100,
+  "PriorityRouter": 86,
+  "SupportRequestTrigger": 100
+ }
 }

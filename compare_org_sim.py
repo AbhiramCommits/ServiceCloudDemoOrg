@@ -1,8 +1,8 @@
-"""Compare the deployed org's behaviour with the sim/ harness for the seeded demo cases.
+"""Compare what the org did with what sim/ computes for the same inputs.
 
-Inputs (produced by the CLI runs):
-  results/org_requests.json    - SOQL export of seeded Support_Request__c rows
-  results/org_deflection.json  - ORG_RESULT payload from capture_deflection.apex
+Inputs (written by `org_demo.py export`):
+  results/org_requests.json    - every seeded Support_Request__c after triage
+  results/org_deflection.json  - answers of the actions, and warranty verdicts from Apex and the Flow
 
 Output:
   results/org_vs_sim.md        - comparison tables + difference list
@@ -56,6 +56,20 @@ ORDERS = {
 }
 
 
+# order date, warranty months, request date: anniversaries and months of different length
+WARRANTY_DATES = {
+    "bob_boundary": ("2025-01-15", 12, "2026-01-15"),
+    "bob_day_after": ("2025-01-15", 12, "2026-01-16"),
+    "carol_expired": ("2024-01-15", 12, "2026-01-15"),
+    "leap_day_last": ("2024-02-29", 12, "2025-02-28"),
+    "leap_day_after": ("2024-02-29", 12, "2025-03-01"),
+    "short_month_last": ("2025-01-31", 1, "2025-02-28"),
+    "short_month_after": ("2025-01-31", 1, "2025-03-01"),
+    "from_february_last": ("2025-02-28", 1, "2025-03-28"),
+    "from_february_after": ("2025-02-28", 1, "2025-03-30"),
+}
+
+
 def load_json(name: str) -> dict:
     return json.loads((RESULTS / name).read_text())
 
@@ -65,7 +79,7 @@ def norm(text: str | None) -> str:
 
 
 def main() -> None:
-    org_rows = load_json("org_requests.json")["result"]["records"]
+    org_rows = load_json("org_requests.json")
     org = load_json("org_deflection.json")
 
     org_by_key = {
@@ -92,6 +106,18 @@ def main() -> None:
         priority_rows.append((req_id, email, channel, topic, expected_score, row["Priority_Score__c"],
                               expected_band, row["Priority__c"], expected_sla, org_sla, ok))
 
+    # The rest of the sample, from data/requests_baseline.csv. The org finds the customer's best order itself.
+    sample_wrong = 0
+    for row in org_rows:
+        score = score_request(row["Related_Order_LTV"], row["Channel__c"], row["Topic__c"])
+        minutes = (datetime.fromisoformat(row["SLA_Due__c"]) - datetime.fromisoformat(row["CreatedDate"])).total_seconds() / 60
+        sample_wrong += not (
+            row["Priority_Score__c"] == score and row["Priority__c"] == priority_band_for_score(score)
+            and round(minutes) == sla_minutes_for_score(score) and row["Status__c"] == "Triaged"
+            and row["Related_Order_Email"] in (None, row["Customer_Email__c"]))
+    if sample_wrong:
+        mismatches.append(f"{sample_wrong} of {len(org_rows)} requests differ in score, band, SLA, status or order")
+
     responses = {item["label"]: item for item in org["responses"]}
 
     warranty_rows = []
@@ -110,19 +136,14 @@ def main() -> None:
             mismatches.append(f"{label}: org={org_flag} sim={sim_flag} expected={expected}")
         warranty_rows.append((label, expected, org_flag, sim_flag, ok, responses[label]["message"], sim_msg))
 
-    org_checks = org["warrantyChecks"]
-    sim_checks = {
-        "bob_boundary_2026_01_15": warranty.is_under_warranty(date(2025, 1, 15), 12, date(2026, 1, 15)),
-        "bob_day_after_2026_01_16": warranty.is_under_warranty(date(2025, 1, 15), 12, date(2026, 1, 16)),
-        "carol_expired_2026_01_15": warranty.is_under_warranty(date(2024, 1, 15), 12, date(2026, 1, 15)),
-    }
     boundary_rows = []
-    for key, sim_value in sim_checks.items():
-        org_value = org_checks[key]
-        ok = org_value == sim_value
+    for key, (ordered, months, asked) in WARRANTY_DATES.items():
+        sim_value = warranty.is_under_warranty(date.fromisoformat(ordered), months, date.fromisoformat(asked))
+        apex_value, flow_value = org["warrantyChecks"][key], org["warrantyFlow"][key]
+        ok = sim_value == apex_value == flow_value
         if not ok:
-            mismatches.append(f"{key}: org={org_value} sim={sim_value}")
-        boundary_rows.append((key, org_value, sim_value, ok))
+            mismatches.append(f"{key}: Apex={apex_value} Flow={flow_value} sim={sim_value}")
+        boundary_rows.append((ordered, months, asked, apex_value, flow_value, sim_value, ok))
 
     deflection_rows = []
     for req_id, email, _, _, topic, _, _, utterance in CASES:
@@ -152,8 +173,8 @@ def main() -> None:
                                 norm(org_item.get("message")), norm(sim_result["response_text"])))
 
     lines = ["# Org vs sim/ comparison", "",
-             f"Org data captured for {len(org_rows)} seeded Support Requests; sim cases use the same inputs.",
-             "Harness: `sim/priority_router.py`, `sim/warranty.py`, `sim/assistant.py`.", ""]
+             f"{len(org_rows)} requests were loaded into the org and triaged there. {len(org_rows) - sample_wrong} got the score, "
+             "band, deadline, status and order that `sim/` computes. The tables show the seven named cases.", ""]
 
     lines += ["## Priority routing", "",
               "| Case | Email | Channel | Topic | Org score | Sim score | Org band | Sim band | Org SLA | Sim SLA | Match |",
@@ -167,9 +188,9 @@ def main() -> None:
     for label, expected, of, sf, ok, omsg, smsg in warranty_rows:
         lines.append(f"| {label} | {expected} | {of} | {sf} | {'yes' if ok else 'NO'} | {omsg} | {smsg} |")
 
-    lines += ["", "### Boundary dates", "", "| Check | Org | Sim | Match |", "|---|---|---|---|"]
-    for key, ov, sv, ok in boundary_rows:
-        lines.append(f"| {key} | {ov} | {sv} | {'yes' if ok else 'NO'} |")
+    lines += ["", "### Dates", "", "| Ordered | Months | Asked | Apex | Flow | Sim | Match |", "|---|---|---|---|---|---|---|"]
+    for ordered, months, asked, av, fv, sv, ok in boundary_rows:
+        lines.append(f"| {ordered} | {months} | {asked} | {av} | {fv} | {sv} | {'yes' if ok else 'NO'} |")
 
     lines += ["", "## Deflection", "",
               "| Case | Topic | Utterance | Sim intent | Org deflected | Sim deflected | Same |",

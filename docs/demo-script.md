@@ -37,7 +37,7 @@
 ## 1:00 — Support Console walkthrough (P1)
 
 - **What you click:** the **Support Console** Lightning app → **Support Requests** tab → open
-  `SR-10000`. Point at the highlights panel, the priority/SLA block, and the Related Order region.
+  a request (the numbers look like `SR-10000`). Point at the highlights panel, the priority/SLA block, and the Related Order region.
 - **What you say:** "One record. Request number, customer, channel, topic, priority score, SLA due,
   first response, status, related order, CSAT. The order is *attached*, so the agent never opens
   another tab. This replaces the inbox and the spreadsheet in one move."
@@ -62,7 +62,7 @@
 
 ## 2:45 — Deflection agent answers live (P3 and P5)
 
-- **What you click:** in the deflection region, run the assistant on *"Where is my order?"* → it
+- **What you click:** in a terminal, run the assistant (`sim/assistant.py`; it is not inside Salesforce) on *"Where is my order?"* → it
   returns the customer's real order and its stage. Then *"Is my tent still under warranty?"* → it
   returns the verdict from order history. Then run an out-of-scope request → watch it escalate.
 - **What you say:** "The six questions your team answers by hand are routed by intent. Order status
@@ -75,10 +75,10 @@
   leaves, and the freed hours — 593 a month — go to the work that needs a human. That's the opposite
   of a layoff; it's capacity to grow the order book without hiring 3.5 people."
 
-## 3:45 — Leadership dashboard + SOQL-backed metrics (P4)
+## 3:45 — Leadership view: SOQL-backed metrics (P4)
 
-- **What you click:** the **Support Console** dashboard tab; then open `docs/soql-reports.md` and run
-  the **Backlog by priority** query in the Developer Console.
+- **What you click:** the **Open Requests** list; then open `docs/soql-reports.md` and run the
+  **Backlog by priority** query in the Developer Console. There is no built dashboard yet.
 - **What you say:** "Backlog by priority, first-response cohorts, deflection by topic, SLA breaches
   by agent, warranty claims by product family — all SOQL aggregates, all real-time. This is the weekly
   spreadsheet Marcus rebuilds by hand, but live and correct. Backlog age drops from 34 hours to three."
@@ -96,8 +96,8 @@
   first response; we measured 1.3. The next step is a two-week pilot on one topic with Riya's team,
   and we compare the live numbers to this file."
 - **Pain:** P1–P5 (close).
-- **Objection → response:** *"What's the catch?"* → "The dataset is synthetic and the org isn't
-  deployed yet — this is a PoC. The rules are real and portable: deploy with `sf project deploy
+- **Objection → response:** *"What's the catch?"* → "The dataset is synthetic, and the org holds a
+  sample of it — this is a PoC. The rules are real and portable: deploy with `sf project deploy
   start`, point it at live email-to-case, and the same flow runs on your real traffic."
 
 ---
