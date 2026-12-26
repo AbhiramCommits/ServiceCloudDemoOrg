@@ -3,7 +3,7 @@
     <apiVersion>61.0</apiVersion>
     <processType>AutoLaunchedFlow</processType>
     <label>Warranty Eligibility Check</label>
-    <description>Auto-launched flow that evaluates whether a purchase is still inside Warranty_Months__c of Order_Date__c as of the request date, and returns an agent-friendly verdict. Called by the Warranty_Eligibility_Check action and the deflection assistant, and used to replace the manual store-admin lookup. Addresses P5 (entitlement/warranty eligibility checked manually). Date logic mirrors WarrantyService.isUnderWarranty and sim/warranty.py, including the inclusive anniversary boundary.</description>
+    <description>Auto-launched flow that evaluates whether a purchase is still inside Warranty_Months__c of Order_Date__c as of the request date, and returns an agent-friendly verdict. Called by the Warranty_Eligibility_Check action and the deflection assistant, and used to replace the manual store-admin lookup. Addresses P5 (entitlement/warranty eligibility checked manually). Date logic mirrors WarrantyService.isUnderWarranty and sim/warranty.py, including the inclusive anniversary boundary. ADDMONTHS moves the last day of a month to the last day of the next one (28 February + 1 month = 31 March), so formExpiry takes the extra days off again.</description>
     <interviewLabel>Warranty Eligibility Check-{!$Flow.CurrentDateTime}</interviewLabel>
     <start>
         <locationX>50</locationX>
@@ -13,9 +13,14 @@
         </connector>
     </start>
     <formulas>
+        <name>formExpiry</name>
+        <dataType>Date</dataType>
+        <expression>ADDMONTHS({!varOrderDate}, {!varWarrantyMonths}) - MAX(0, DAY(ADDMONTHS({!varOrderDate}, {!varWarrantyMonths})) - DAY({!varOrderDate}))</expression>
+    </formulas>
+    <formulas>
         <name>formIsUnderWarranty</name>
         <dataType>Boolean</dataType>
-        <expression>IF(ISBLANK({!varOrderDate}), FALSE, IF(ISBLANK({!varRequestDate}), FALSE, IF({!varWarrantyMonths} &lt;= 0, FALSE, {!varRequestDate} &lt;= ADDMONTHS({!varOrderDate}, {!varWarrantyMonths}))))</expression>
+        <expression>IF(ISBLANK({!varOrderDate}), FALSE, IF(ISBLANK({!varRequestDate}), FALSE, IF({!varWarrantyMonths} &lt;= 0, FALSE, {!varRequestDate} &lt;= {!formExpiry})))</expression>
     </formulas>
     <formulas>
         <name>formVerdict</name>

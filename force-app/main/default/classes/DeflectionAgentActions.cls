@@ -57,7 +57,7 @@ public with sharing class DeflectionAgentActions {
             } else {
                 response.deflected = true;
                 response.orderId = order.Id;
-                response.message = 'Order ' + order.Id + ' was placed on '
+                response.message = 'Order ' + order.Name + ' was placed on '
                     + order.Order_Date__c.format() + ' and is being prepared for delivery.';
             }
             responses.add(response);
@@ -107,7 +107,7 @@ public with sharing class DeflectionAgentActions {
                 Date asOf = request.requestDate == null ? Date.today() : request.requestDate;
                 response.deflected = true;
                 response.orderId = order.Id;
-                response.message = 'Order ' + order.Id + ': '
+                response.message = 'Order ' + order.Name + ': '
                     + WarrantyService.entitlementMessage(order, asOf);
             }
             responses.add(response);
@@ -159,7 +159,7 @@ public with sharing class DeflectionAgentActions {
             return latest;
         }
         List<Order_Record__c> orders = [
-            SELECT Id, Customer_Email__c, Order_Date__c, Warranty_Months__c, Product_Family__c
+            SELECT Id, Name, Customer_Email__c, Order_Date__c, Warranty_Months__c, Product_Family__c
             FROM Order_Record__c
             WHERE Customer_Email__c IN :emails
             ORDER BY Order_Date__c DESC

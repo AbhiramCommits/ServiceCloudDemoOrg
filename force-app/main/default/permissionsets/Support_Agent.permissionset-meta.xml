@@ -31,6 +31,16 @@
         <viewAllRecords>true</viewAllRecords>
     </objectPermissions>
     <fieldPermissions>
+        <editable>false</editable>
+        <field>Support_Request__c.First_Response_Minutes__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Support_Request__c.Request_Number__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
         <field>Support_Request__c.Channel__c</field>
         <editable>true</editable>
         <readable>true</readable>
@@ -110,6 +120,10 @@
         <editable>false</editable>
         <readable>true</readable>
     </fieldPermissions>
+    <applicationVisibilities>
+        <application>Support_Console</application>
+        <visible>true</visible>
+    </applicationVisibilities>
     <classAccesses>
         <apexClass>PriorityRouter</apexClass>
         <enabled>true</enabled>

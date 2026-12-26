@@ -1,10 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <CustomApplication xmlns="http://soap.sforce.com/2006/04/metadata">
+    <actionOverrides>
+        <actionName>View</actionName>
+        <content>Support_Console_Record_Page</content>
+        <formFactor>Large</formFactor>
+        <pageOrSobjectType>Support_Request__c</pageOrSobjectType>
+        <skipRecordTypeSelect>false</skipRecordTypeSelect>
+        <type>Flexipage</type>
+    </actionOverrides>
     <brand>
         <headerColor>#1B5E3A</headerColor>
         <shouldOverrideOrgTheme>false</shouldOverrideOrgTheme>
     </brand>
-    <description>Support Console app: support requests, orders, deflection articles, and a leadership dashboard. Replaces the shared inbox and spreadsheet.</description>
+    <description>Support Console app: support requests, orders, and deflection articles. Replaces the shared inbox and spreadsheet.</description>
     <formFactors>Large</formFactors>
     <isNavAutoTempTabsDisabled>false</isNavAutoTempTabsDisabled>
     <isNavPersonalizationDisabled>false</isNavPersonalizationDisabled>
